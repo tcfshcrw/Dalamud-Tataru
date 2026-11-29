@@ -59,6 +59,8 @@ public class Plugin : IDalamudPlugin
     private readonly ChatHistoryWindow chatHistoryWindow;
     private readonly ConfigWindow configWindow;
     private readonly QuestHoverOverlayWindow questHoverOverlayWindow;
+    private readonly ActionTooltipWatcher actionTooltipWatcher;
+    private readonly ActionHoverOverlayWindow actionHoverOverlayWindow;
     private readonly IDtrBarEntry? dtrEntry;
 
     public Plugin()
@@ -112,6 +114,7 @@ public class Plugin : IDalamudPlugin
 
         GlyphFolder.Initialize(DataManager, PluginLog);
         questJournalWatcher = new QuestJournalWatcher(Framework, GameGui, PluginLog, Configuration, translator);
+        actionTooltipWatcher = new ActionTooltipWatcher(GameGui, DataManager, PluginLog, Configuration, translator);
         journalInspector = new JournalInspector(GameGui, PluginLog, Configuration, questJournalWatcher);
         chatTranslationService = new ChatTranslationService(Configuration, translator, ChatGui, ClientState, Condition, PluginLog);
         overlayWindow = new SubtitleOverlayWindow(Configuration, CjkFontHandle);
@@ -124,7 +127,7 @@ public class Plugin : IDalamudPlugin
 
         glossaryEditorWindow = new GlossaryEditorWindow(Configuration, glossaryManager, CjkFontHandle);
         chatHistoryWindow = new ChatHistoryWindow(Configuration, chatTranslationService, CjkFontHandle);
-        configWindow = new ConfigWindow(Configuration, translator, lmStudioTranslator, youdaoTranslator, googleTranslator, overlayWindow, replaceOverlayWindow, dialogueWatcher, glossaryManager, glossaryEditorWindow, chatTranslationService, chatHistoryWindow, CjkFontHandle, questJournalWatcher, journalInspector, selectStringOverlayWindow);
+        configWindow = new ConfigWindow(Configuration, translator, lmStudioTranslator, youdaoTranslator, googleTranslator, overlayWindow, replaceOverlayWindow, dialogueWatcher, glossaryManager, glossaryEditorWindow, chatTranslationService, chatHistoryWindow, CjkFontHandle, questJournalWatcher, journalInspector, selectStringOverlayWindow, actionTooltipWatcher);
 
         WindowSystem.AddWindow(overlayWindow);
         WindowSystem.AddWindow(replaceOverlayWindow);
@@ -134,6 +137,8 @@ public class Plugin : IDalamudPlugin
         WindowSystem.AddWindow(chatHistoryWindow);
         questHoverOverlayWindow = new QuestHoverOverlayWindow(Configuration, questJournalWatcher, translator, CjkFontHandle);
         WindowSystem.AddWindow(questHoverOverlayWindow);
+        actionHoverOverlayWindow = new ActionHoverOverlayWindow(Configuration, actionTooltipWatcher, CjkFontHandle);
+        WindowSystem.AddWindow(actionHoverOverlayWindow);
 
         var version = GetType().Assembly.GetName().Version;
         string versionStr = version != null ? $"v{version}" : "v1.0.0";
@@ -718,6 +723,7 @@ public class Plugin : IDalamudPlugin
         selectStringWatcher.Dispose();
 
         questJournalWatcher.Dispose();
+        actionTooltipWatcher.Dispose();
         chatTranslationService.Dispose();
 
         translator.Dispose();

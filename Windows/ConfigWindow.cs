@@ -32,6 +32,7 @@ public class ConfigWindow : Window
     private readonly QuestJournalWatcher? questJournalWatcher;
     private readonly JournalInspector? journalInspector;
     private readonly SelectStringOverlayWindow? selectStringOverlayWindow;
+    private readonly ActionTooltipWatcher? actionTooltipWatcher;
     private List<JournalNodeInspectionInfo>? lastInspectionResults = null;
     private string inspectorStatusMsg = string.Empty;
     private string inspectorFilter = string.Empty;
@@ -102,7 +103,7 @@ public class ConfigWindow : Window
         "自訂模型 (Custom)"
     };
 
-    public ConfigWindow(Configuration config, GeminiTranslator translator, LmStudioTranslator lmStudio, YoudaoTranslator youdao, GoogleTranslator google, SubtitleOverlayWindow overlayWindow, DialogueReplaceOverlayWindow replaceOverlayWindow, DialogueWatcher dialogueWatcher, GlossaryManager glossary, GlossaryEditorWindow? glossaryEditorWindow = null, ChatTranslationService? chatTranslationService = null, ChatHistoryWindow? chatHistoryWindow = null, IFontHandle? fontHandle = null, QuestJournalWatcher? questJournalWatcher = null, JournalInspector? journalInspector = null, SelectStringOverlayWindow? selectStringOverlayWindow = null)
+    public ConfigWindow(Configuration config, GeminiTranslator translator, LmStudioTranslator lmStudio, YoudaoTranslator youdao, GoogleTranslator google, SubtitleOverlayWindow overlayWindow, DialogueReplaceOverlayWindow replaceOverlayWindow, DialogueWatcher dialogueWatcher, GlossaryManager glossary, GlossaryEditorWindow? glossaryEditorWindow = null, ChatTranslationService? chatTranslationService = null, ChatHistoryWindow? chatHistoryWindow = null, IFontHandle? fontHandle = null, QuestJournalWatcher? questJournalWatcher = null, JournalInspector? journalInspector = null, SelectStringOverlayWindow? selectStringOverlayWindow = null, ActionTooltipWatcher? actionTooltipWatcher = null)
         : base("Tataru Native Translator 設定###TataruConfigWindow")
     {
         this.config = config;
@@ -121,6 +122,7 @@ public class ConfigWindow : Window
         this.questJournalWatcher = questJournalWatcher;
         this.journalInspector = journalInspector;
         this.selectStringOverlayWindow = selectStringOverlayWindow;
+        this.actionTooltipWatcher = actionTooltipWatcher;
 
         Size = new Vector2(760, 680);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -974,6 +976,45 @@ public class ConfigWindow : Window
             if (ImGui.SmallButton($"清除任務翻譯快取 ({questJournalWatcher.CacheCount} 筆)"))
             {
                 questJournalWatcher.ClearCache();
+            }
+        }
+
+        ImGui.Spacing();
+        ImGui.TextColored(new Vector4(0.4f, 0.8f, 1.0f, 1.0f), "技能說明懸浮翻譯 (ActionDetail 左／右側懸浮視窗)");
+        ImGui.TextDisabled("當滑鼠懸停在技能、特性或製作技能上時，依照技能視窗出現位置自動顯示於其左側或右側，並保留技能名稱原文。");
+
+        var actionHoverEnabled = config.ActionHoverTranslate;
+        if (ImGui.Checkbox("啟用技能說明滑鼠懸浮翻譯", ref actionHoverEnabled))
+        {
+            config.ActionHoverTranslate = actionHoverEnabled;
+            config.Save();
+        }
+        ImGui.SameLine();
+        ImGui.TextDisabled("(自動偵測技能提示視窗位置並顯示於左／右側)");
+
+        var actionPreserveNames = config.ActionPreserveSkillNames;
+        if (ImGui.Checkbox("保留技能與狀態名稱原文 (不翻譯技能名)", ref actionPreserveNames))
+        {
+            config.ActionPreserveSkillNames = actionPreserveNames;
+            actionTooltipWatcher?.ClearCache();
+            config.Save();
+        }
+        ImGui.SameLine();
+        ImGui.TextDisabled("(標題保留技能原文，並自動保護說明文中提及的關聯技能／Buff 名稱)");
+
+        var actionFold = config.ActionEnableGlyphFolding;
+        if (ImGui.Checkbox("技能翻譯文字啟用生僻字摺疊映射保護 (防止缺字方塊/問號)", ref actionFold))
+        {
+            config.ActionEnableGlyphFolding = actionFold;
+            config.Save();
+        }
+
+        if (actionTooltipWatcher != null && actionTooltipWatcher.CacheCount > 0)
+        {
+            ImGui.SameLine();
+            if (ImGui.SmallButton($"清除技能翻譯快取 ({actionTooltipWatcher.CacheCount} 筆)"))
+            {
+                actionTooltipWatcher.ClearCache();
             }
         }
 

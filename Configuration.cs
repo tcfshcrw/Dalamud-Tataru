@@ -112,6 +112,11 @@ public class Configuration : IPluginConfiguration
     public bool TranslateJournalRecap { get; set; } = true;
     public bool QuestEnableGlyphFolding { get; set; } = true;
 
+    // Action / Skill Tooltip Hover Translation
+    public bool ActionHoverTranslate { get; set; } = true;
+    public bool ActionPreserveSkillNames { get; set; } = true;
+    public bool ActionEnableGlyphFolding { get; set; } = true;
+
     // UI Overlay Settings
     public bool ReplaceGameTalkAddon { get; set; } = false;
     public float ReplaceFontScale { get; set; } = 1.0f;
