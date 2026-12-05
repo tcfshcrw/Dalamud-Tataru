@@ -98,7 +98,8 @@ public partial class ChatTranslationService : IDisposable
             if (IsPluginOutput(senderText, messageText))
                 return;
 
-            // 2. Resolve sender name
+            // 2. Refresh known players & resolve sender name
+            PlayerNameHelper.RefreshKnownPlayers();
             var playerPayload = message.Sender.Payloads.OfType<PlayerPayload>().FirstOrDefault();
             string senderName = playerPayload?.PlayerName ?? senderText;
             string localPlayerName = PlayerNameHelper.GetPlayerFullName(config);
@@ -106,6 +107,15 @@ public partial class ChatTranslationService : IDisposable
             if (message.LogKind == XivChatType.TellOutgoing)
             {
                 senderName = localPlayerName;
+            }
+            else if (!string.IsNullOrWhiteSpace(senderName))
+            {
+                PlayerNameHelper.RegisterPlayerName(senderName);
+            }
+
+            foreach (var pp in message.Message.Payloads.OfType<PlayerPayload>())
+            {
+                PlayerNameHelper.RegisterPlayerName(pp.PlayerName);
             }
 
             // 3. Ignore self messages if configured
@@ -168,7 +178,7 @@ public partial class ChatTranslationService : IDisposable
     {
         try
         {
-            var (translatedSpeaker, translatedText) = await translator.TranslateAsync(sender, textToTranslate);
+            var (_, translatedText) = await translator.TranslateAsync(string.Empty, textToTranslate);
 
             if (string.IsNullOrWhiteSpace(translatedText))
             {
@@ -204,7 +214,7 @@ public partial class ChatTranslationService : IDisposable
             {
                 Timestamp = DateTime.Now,
                 ChatType = chatType,
-                Sender = string.IsNullOrWhiteSpace(translatedSpeaker) ? sender : translatedSpeaker,
+                Sender = sender,
                 OriginalText = textToTranslate,
                 TranslatedText = translatedText
             };

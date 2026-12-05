@@ -568,7 +568,7 @@ public class GeminiTranslator : IDisposable
             return (string.Empty, string.Empty);
         }
 
-        var (_, maskedText) = PlayerNameHelper.Mask(string.Empty, text, config);
+        var (_, maskedText, maskCtx) = PlayerNameHelper.MaskWithContext(string.Empty, text, config);
         maskedText = glossary.ApplyPreTranslation(maskedText, config.TargetLang);
 
         // 任務翻譯引擎僅限 LM Studio / 有道 / Google Translate
@@ -579,7 +579,7 @@ public class GeminiTranslator : IDisposable
             engine = TranslationEngine.Youdao;
         }
 
-        var cacheKey = $"QUEST::{engine}::{config.SourceLang}::{config.TargetLang}::{text}";
+        var cacheKey = $"QUEST::{engine}::{config.SourceLang}::{config.TargetLang}::{config.ProtectPlayerName}::{config.CustomPlayerNameReplacement}::{text}";
         if (cache.TryGetValue(cacheKey, out var cached))
         {
             return cached;
@@ -600,7 +600,7 @@ public class GeminiTranslator : IDisposable
                 break;
         }
 
-        result = (string.Empty, PlayerNameHelper.Unmask(result.t, config));
+        result = (string.Empty, PlayerNameHelper.Unmask(result.t, config, maskCtx));
 
         if (!IsAnyTranslationError(result.t))
         {
@@ -616,10 +616,10 @@ public class GeminiTranslator : IDisposable
             return (speaker, string.Empty);
         }
 
-        var (maskedSpeaker, maskedText) = PlayerNameHelper.Mask(speaker, text, config);
+        var (maskedSpeaker, maskedText, maskCtx) = PlayerNameHelper.MaskWithContext(speaker, text, config);
         maskedText = glossary.ApplyPreTranslation(maskedText, config.TargetLang);
 
-        var cacheKey = $"{config.PrimaryEngine}::{config.SourceLang}::{config.TargetLang}::{speaker}::{text}";
+        var cacheKey = $"{config.PrimaryEngine}::{config.SourceLang}::{config.TargetLang}::{config.ProtectPlayerName}::{config.CustomPlayerNameReplacement}::{speaker}::{text}";
         if (cache.TryGetValue(cacheKey, out var cached))
         {
             return cached;
@@ -643,7 +643,9 @@ public class GeminiTranslator : IDisposable
                 break;
         }
 
-        result = (PlayerNameHelper.Unmask(result.s, config), PlayerNameHelper.Unmask(result.t, config));
+        var finalSpeaker = maskCtx.FixedSpeaker ?? PlayerNameHelper.Unmask(result.s, config, maskCtx);
+        var finalText = PlayerNameHelper.Unmask(result.t, config, maskCtx);
+        result = (finalSpeaker, finalText);
 
         if (!IsAnyTranslationError(result.t))
         {

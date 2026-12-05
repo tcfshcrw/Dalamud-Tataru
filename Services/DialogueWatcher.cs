@@ -392,6 +392,7 @@ public unsafe class DialogueWatcher : IDisposable
 
         if (speaker != lastSpeaker || text != lastText || type != lastType)
         {
+            PlayerNameHelper.RefreshKnownPlayers();
             lastSpeaker = speaker;
             lastText = text;
             lastType = type;

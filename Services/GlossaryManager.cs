@@ -371,7 +371,7 @@ public class GlossaryManager
         var relevantRules = new List<string>();
         if (config?.ProtectPlayerName == true)
         {
-            relevantRules.Add($"- {PlayerNameHelper.PlayerPlaceholder} => {PlayerNameHelper.PlayerPlaceholder} (玩家角色名稱標記，請在輸出中原樣保留，嚴禁音譯為漢字)");
+            relevantRules.Add($"- {PlayerNameHelper.PlayerPlaceholder} / ⟦P0⟧.. => 原樣保留 (玩家角色名稱標記，請在輸出中原樣保留，嚴禁翻譯或音譯為漢字)");
         }
         foreach (var entry in config!.CustomGlossaryEntries)
         {
